@@ -28,8 +28,8 @@
   html, body {
     background-color: var(--bg-dark);
     color: var(--text);
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     height: 100dvh;
     overflow: hidden;
     margin: 0;
@@ -44,20 +44,19 @@
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    position: relative;
   }
 
   #status-bar {
     background: #090d16;
-    padding: 4px 10px;
+    padding: 4px 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 2px solid #e11d48;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
     font-size: 0.75rem;
     flex-shrink: 0;
-    height: 38px;
+    height: 36px;
   }
 
   .lorde-info {
@@ -90,12 +89,13 @@
     max-width: 700px;
     margin: 0 auto;
     overflow: hidden;
+    min-height: 0;
   }
 
   .zona-campo {
     flex: 1;
-    min-height: 70px;
-    max-height: 90px;
+    min-height: 60px;
+    max-height: 80px;
     border: 2px dashed #334155;
     border-radius: 6px;
     display: flex;
@@ -112,7 +112,7 @@
     text-align: center;
     font-size: 0.7rem;
     color: var(--gold);
-    height: 22px;
+    height: 20px;
     font-style: italic;
     display: flex;
     align-items: center;
@@ -136,6 +136,7 @@
     width: 100%;
     max-width: 700px;
     margin: 0 auto;
+    z-index: 10;
   }
 
   #mao {
@@ -144,14 +145,14 @@
     justify-content: flex-start;
     overflow-x: auto;
     width: 100%;
-    height: 95px;
+    height: 90px;
     align-items: center;
     padding-bottom: 2px;
   }
 
   .carta {
-    width: 68px;
-    height: 90px;
+    width: 65px;
+    height: 85px;
     background: var(--card-bg);
     border: 2px solid var(--card-border);
     border-radius: 6px;
@@ -195,14 +196,14 @@
 
   .carta-img {
     width: 100%;
-    height: 26px;
+    height: 24px;
     object-fit: cover;
     border-radius: 3px;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .carta-nome {
-    font-size: 0.48rem;
+    font-size: 0.45rem;
     font-weight: bold;
     text-align: center;
     margin-top: 1px;
@@ -214,7 +215,7 @@
   }
 
   .carta-desc {
-    font-size: 0.4rem;
+    font-size: 0.38rem;
     text-align: center;
     color: #94a3b8;
     margin: 1px 0;
@@ -228,7 +229,7 @@
     display: flex;
     justify-content: space-between;
     font-weight: bold;
-    font-size: 0.45rem;
+    font-size: 0.42rem;
     background: rgba(0,0,0,0.5);
     padding: 1px 3px;
     border-radius: 3px;
@@ -487,7 +488,6 @@
       el.innerHTML = `
         <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
         <div class="carta-nome">${carta.nome}</div>
-        <div class="carta-nome">${carta.nome}</div>
         <div class="carta-stats" style="margin-top:auto;">
           <span>💥${carta.atk}</span>
           <span>❤️${carta.hp}/${carta.hpMax}</span>
@@ -576,13 +576,9 @@
     }
 
     campoIA.forEach(unidade => {
-      jogadorHP = Math.max(0, jogadorHP - unidade.podeAtacar ? unidade.atk : unidade.atk);
+      jogadorHP = Math.max(0, jogadorHP - unidade.atk);
     });
 
-    verificarFimDeJoboSeNecessario();
-  }
-  
-  function verificarFimDeJoboSeNecessario() {
     verificarFimDeJogo();
   }
 
