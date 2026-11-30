@@ -25,7 +25,6 @@
     -webkit-user-select: none;
   }
 
-  /* Força a página inteira a ter um tamanho fixo proporcional e aplica o zoom global via scale */
   html, body {
     background-color: var(--bg-dark);
     color: var(--text);
@@ -42,39 +41,37 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    transform: scale(0.67); /* Simula exatamente o zoom de 67% solicitado */
-    transform-origin: top center;
-    width: 149.25%; /* Compensa o scale para ocupar toda a largura proporcionalmente (100 / 0.67) */
-    height: 149.25%; /* Compensa a altura proporcionalmente */
+    justify-content: space-between;
     position: absolute;
     top: 0;
     left: 0;
+    overflow: hidden;
   }
 
   #status-bar {
     background: #090d16;
-    padding: 6px 16px;
+    padding: 6px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 2px solid #e11d48;
     box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     flex-shrink: 0;
-    height: 44px;
+    height: 42px;
   }
 
   .lorde-info {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     font-weight: bold;
   }
 
   .badge {
-    padding: 2px 6px;
-    border-radius: 8px;
-    font-size: 0.8rem;
+    padding: 2px 5px;
+    border-radius: 6px;
+    font-size: 0.75rem;
     background: rgba(255,255,255,0.08);
   }
 
@@ -86,10 +83,10 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 10px;
+    padding: 6px 8px;
     background: radial-gradient(circle, #1e1b4b 0%, #090d16 100%);
     position: relative;
-    gap: 8px;
+    gap: 4px;
     width: 100%;
     max-width: 700px;
     margin: 0 auto;
@@ -97,32 +94,33 @@
   }
 
   .zona-campo {
-    height: 110px;
+    flex: 1;
+    min-height: 80px;
+    max-height: 100px;
     border: 2px dashed #334155;
-    border-radius: 8px;
+    border-radius: 6px;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: rgba(15, 23, 42, 0.6);
-    padding: 6px;
+    padding: 4px;
     overflow-x: auto;
     width: 100%;
-    flex-shrink: 0;
   }
 
   #historico-log {
     text-align: center;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     color: var(--gold);
-    height: 32px;
+    height: 26px;
     font-style: italic;
     display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(0,0,0,0.4);
-    border-radius: 6px;
-    padding: 4px 8px;
+    border-radius: 4px;
+    padding: 2px 6px;
     flex-shrink: 0;
     width: 100%;
   }
@@ -130,42 +128,42 @@
   #painel-inferior {
     background: #0f172a;
     border-top: 2px solid #334155;
-    padding: 8px 12px;
+    padding: 6px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
     width: 100%;
     max-width: 700px;
     margin: 0 auto;
-    height: 155px;
   }
 
   #mao {
     display: flex;
-    gap: 8px;
-    justify-content: center;
+    gap: 6px;
+    justify-content: flex-start;
     overflow-x: auto;
     width: 100%;
-    height: 110px;
+    height: 105px;
     align-items: center;
+    padding-bottom: 2px;
   }
 
   .carta {
-    width: 85px;
-    height: 110px;
+    width: 75px;
+    height: 100px;
     background: var(--card-bg);
     border: 2px solid var(--card-border);
-    border-radius: 8px;
-    padding: 3px;
+    border-radius: 6px;
+    padding: 2px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
     flex-shrink: 0;
     position: relative;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.6);
   }
 
   .carta.feitico {
@@ -180,32 +178,32 @@
 
   .carta-custo {
     position: absolute;
-    top: -6px;
-    right: -6px;
+    top: -5px;
+    right: -5px;
     background: #eab308;
     color: #0f172a;
     border-radius: 50%;
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: 0.7rem;
-    border: 1.5px solid #ffffff;
+    font-size: 0.65rem;
+    border: 1px solid #ffffff;
     z-index: 2;
   }
 
   .carta-img {
     width: 100%;
-    height: 35px;
+    height: 30px;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 3px;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .carta-nome {
-    font-size: 0.55rem;
+    font-size: 0.5rem;
     font-weight: bold;
     text-align: center;
     margin-top: 1px;
@@ -217,7 +215,7 @@
   }
 
   .carta-desc {
-    font-size: 0.48rem;
+    font-size: 0.42rem;
     text-align: center;
     color: #94a3b8;
     margin: 1px 0;
@@ -231,23 +229,25 @@
     display: flex;
     justify-content: space-between;
     font-weight: bold;
-    font-size: 0.52rem;
+    font-size: 0.48rem;
     background: rgba(0,0,0,0.5);
-    padding: 2px 4px;
-    border-radius: 4px;
+    padding: 1px 3px;
+    border-radius: 3px;
   }
 
   #btn-passar {
     background: linear-gradient(135deg, #e11d48, #be123c);
     color: white;
     border: 1px solid #f43f5e;
-    padding: 6px 20px;
-    font-size: 0.85rem;
+    padding: 6px 16px;
+    font-size: 0.8rem;
     font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
-    height: 32px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    height: 30px;
+    width: 100%;
+    max-width: 200px;
   }
 
   #btn-passar:disabled {
@@ -270,7 +270,7 @@
     z-index: 999;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.3s ease;
   }
 
   .modal-overlay.ativo {
@@ -281,14 +281,14 @@
   .modal-card {
     background: #1e293b;
     border: 3px solid var(--gold);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 16px;
     text-align: center;
-    max-width: 380px;
+    max-width: 320px;
     width: 90%;
-    box-shadow: 0 0 30px rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
     transform: scale(0.8);
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
 
   .modal-overlay.ativo .modal-card {
@@ -296,29 +296,29 @@
   }
 
   .modal-card h1 {
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     color: var(--gold);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     text-transform: uppercase;
   }
 
   .modal-card p {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     color: #94a3b8;
-    margin-bottom: 15px;
-    line-height: 1.3;
+    margin-bottom: 12px;
+    line-height: 1.2;
   }
 
   .modal-btn {
     background: linear-gradient(135deg, #22c55e, #16a34a);
     color: white;
     border: none;
-    padding: 8px 20px;
-    font-size: 0.9rem;
+    padding: 6px 16px;
+    font-size: 0.85rem;
     font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(34, 197, 94, 0.4);
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.4);
   }
 </style>
 </head>
@@ -352,7 +352,7 @@
 
 <div class="modal-overlay" id="modal-fim-jogo">
   <div class="modal-card">
-    <div style="font-size: 3rem; margin-bottom: 8px;">🏆</div>
+    <div style="font-size: 2.5rem; margin-bottom: 6px;">🏆</div>
     <h1 id="modal-titulo">VITÓRIA GLORIOSA!</h1>
     <p id="modal-mensagem">Você salvou a cidade e derrotou o Doutor Octopus!</p>
     <button class="modal-btn" onclick="location.reload()">Jogar Novamente</button>
@@ -367,7 +367,21 @@
   const ENERGIA_INICIAL = 5;
   const INCREMENTO_ENERGIA = 5;
 
-  const BARALHO_JOGADOR = [
+  let jogadorHP = JOGADOR_MAX_HP;
+  let iaHP = IA_MAX_HP;
+  let jogadorEnergia = ENERGIA_INICIAL;
+  let jogadorEnergiaMax = ENERGIA_INICIAL;
+  let turnoAtual = 1;
+  let jogoAcabou = false;
+
+  let baralhoJogador = [];
+  let maoJogador = [];
+  let campoJogador = [];
+
+  let baralhoIA = [];
+  let campoIA = [];
+
+  const CARTAS_BASE_JOGADOR = [
     { nome: "HOMEM-ARANHA", tipo: "Unidade", custo: 1, atk: 15, hp: 35, hpMax: 35, escudo: 10, img: "https://placehold.co/120x80/e11d48/ffffff?text=Spider-Man" },
     { nome: "MILES MORALES", tipo: "Unidade", custo: 2, atk: 25, hp: 45, hpMax: 45, escudo: 10, img: "https://placehold.co/120x80/0f172a/e11d48?text=Miles" },
     { nome: "SPIDER-GWEN", tipo: "Unidade", custo: 3, atk: 35, hp: 55, hpMax: 55, escudo: 15, img: "https://placehold.co/120x80/f8fafc/e11d48?text=Gwen" },
@@ -387,11 +401,205 @@
     { nome: "SOBRECARGA TEIOSA", tipo: "Feitiço", custo: 4, desc: "55 Dano Direto", efeito: "dano", valor: 55, img: "https://placehold.co/120x80/c084fc/ffffff?text=Sobrecarga" }
   ];
 
-  const BARALHO_IA = [
+  const CARTAS_BASE_IA = [
     { nome: "CAPANGA OSCORP", tipo: "Unidade", custo: 1, atk: 20, hp: 35, hpMax: 35, escudo: 5, img: "https://placehold.co/120x80/334155/ffffff?text=Capanga" },
     { nome: "ELECTRO", tipo: "Unidade", custo: 2, atk: 35, hp: 40, hpMax: 40, escudo: 10, img: "https://placehold.co/120x80/eab308/0f172a?text=Electro" },
     { nome: "LAGARTO", tipo: "Unidade", custo: 3, atk: 40, hp: 60, hpMax: 60, escudo: 10, img: "https://placehold.co/120x80/166534/ffffff?text=Lagarto" },
     { nome: "RINO", tipo: "Unidade", custo: 3, atk: 35, hp: 75, hpMax: 75, escudo: 30, img: "https://placehold.co/120x80/475569/ffffff?text=Rino" },
     { nome: "MYSTERIO", tipo: "Unidade", custo: 4, atk: 45, hp: 55, hpMax: 55, escudo: 20, img: "https://placehold.co/120x80/581c87/ffffff?text=Mysterio" },
     { nome: "DUENDE VERDE", tipo: "Unidade", custo: 4, atk: 55, hp: 65, hpMax: 65, escudo: 15, img: "https://placehold.co/120x80/15803d/ffffff?text=Duende" },
-    { nome: "CARNIFICINA", tipo: "Unidade", custo: 5, atk: 70, hp:
+    { nome: "CARNIFICINA", tipo: "Unidade", custo: 5, atk: 70, hp: 80, hpMax: 80, escudo: 20, img: "https://placehold.co/120x80/7f1d1d/ffffff?text=Carnificina" }
+  ];
+
+  function embaralhar(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function iniciarJogo() {
+    baralhoJogador = embaralhar(CARTAS_BASE_JOGADOR);
+    baralhoIA = embaralhar(CARTAS_BASE_IA);
+    maoJogador = [];
+    campoJogador = [];
+    campoIA = [];
+    
+    comprarCartaJogador(4);
+    atualizarInterface();
+  }
+
+  function comprarCartaJogador(qtd = 1) {
+    for(let i = 0; i < qtd; i++) {
+      if(baralhoJogador.length > 0) {
+        maoJogador.push(baralhoJogador.pop());
+      }
+    }
+  }
+
+  function atualizarInterface() {
+    document.getElementById('jogador-hp').innerText = jogadorHP;
+    document.getElementById('ia-hp').innerText = iaHP;
+    document.getElementById('jogador-energia').innerText = `${jogadorEnergia}/${jogadorEnergiaMax}`;
+    document.getElementById('turno-txt').innerText = `Turno ${turnoAtual}`;
+
+    let divMao = document.getElementById('mao');
+    divMao.innerHTML = '';
+    maoJogador.forEach((carta, index) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
+      el.innerHTML = `
+        <div class="carta-custo">${carta.custo}</div>
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-desc">${carta.desc || (carta.atk + ' ATK / ' + carta.hp + ' HP')}</div>
+        <div class="carta-stats">
+          <span>${carta.tipo === 'Unidade' ? '💥' + carta.atk : '✨'}</span>
+          <span>${carta.tipo === 'Unidade' ? '🛡️' + carta.escudo : ''}</span>
+        </div>
+      `;
+      el.onclick = () => jogarCarta(index);
+      divMao.appendChild(el);
+    });
+
+    let divCampoJogador = document.getElementById('campo-jogador');
+    divCampoJogador.innerHTML = '';
+    campoJogador.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoJogador.appendChild(el);
+    });
+
+    let divCampoIA = document.getElementById('campo-ia');
+    divCampoIA.innerHTML = '';
+    campoIA.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoIA.appendChild(el);
+    });
+  }
+
+  function jogarCarta(index) {
+    if (jogoAcabou) return;
+    let carta = maoJogador[index];
+
+    if (jogadorEnergia < carta.custo) {
+      document.getElementById('historico-log').innerText = "Energia insuficiente!";
+      return;
+    }
+
+    if (carta.tipo === 'Unidade') {
+      if (campoJogador.length >= MAX_CAMPO) {
+        document.getElementById('historico-log').innerText = "Campo cheio (máx 3 unidades)!";
+        return;
+      }
+      jogadorEnergia -= carta.custo;
+      maoJogador.splice(index, 1);
+      campoJogador.push({ ...carta, exausto: true });
+      document.getElementById('historico-log').innerText = `Você invocou ${carta.nome}!`;
+    } else if (carta.tipo === 'Feitiço') {
+      jogadorEnergia -= carta.custo;
+      maoJogador.splice(index, 1);
+      
+      if (carta.efeito === 'cura') {
+        jogadorHP = Math.min(JOGADOR_MAX_HP, jogadorHP + carta.valor);
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: +${carta.valor} HP recuperados!`;
+      } else if (carta.efeito === 'dano') {
+        iaHP = Math.max(0, iaHP - carta.valor);
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: ${carta.valor} de dano em Doc Ock!`;
+        verificarFimDeJogo();
+      } else if (carta.efeito === 'escudo') {
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: Escudo aplicado!`;
+      }
+    }
+
+    atualizarInterface();
+  }
+
+  function passarTurno() {
+    if (jogoAcabou) return;
+    
+    document.getElementById('historico-log').innerText = "Turno de Doc Ock...";
+    document.getElementById('btn-passar').disabled = true;
+
+    setTimeout(() => {
+      executarCombateEIA();
+      if (!jogoAcabou) {
+        turnoAtual++;
+        jogadorEnergiaMax = Math.min(ENERGIA_MAXIMA, jogadorEnergiaMax + INCREMENTO_ENERGIA);
+        jogadorEnergia = jogadorEnergiaMax;
+        
+        campoJogador.forEach(c => c.exausto = false);
+        comprarCartaJogador(2);
+        
+        turnoIA();
+        atualizarInterface();
+        document.getElementById('btn-passar').disabled = false;
+      }
+    }, 1000);
+  }
+
+  function executarCombateEIA() {
+    // Unidades do jogador atacam a IA ou as unidades dela
+    campoJogador.forEach(unidade => {
+      if (iaHP > 0) {
+        iaHP = Math.max(0, iaHP - unidade.atk);
+      }
+    });
+    verificarFimDeJogo();
+  }
+
+  function turnoIA() {
+    if (jogoAcabou) return;
+    
+    // IA joga uma unidade se tiver no baralho
+    if (baralhoIA.length > 0 && campoIA.length < MAX_CAMPO) {
+      let cartaIA = baralhoIA.pop();
+      campoIA.push(cartaIA);
+      document.getElementById('historico-log').innerText = `Doc Ock invocou ${cartaIA.nome}!`;
+    }
+
+    // Unidades da IA atacam o jogador
+    campoIA.forEach(unidade => {
+      jogadorHP = Math.max(0, jogadorHP - unidade.atk);
+    });
+
+    verificarFimDeJogo();
+  }
+
+  function verificarFimDeJogo() {
+    if (iaHP <= 0) {
+      jogoAcabou = true;
+      document.getElementById('modal-titulo').innerText = "VITÓRIA GLORIOSA!";
+      document.getElementById('modal-mensagem').innerText = "Você salvou a cidade e derrotou o Doutor Octopus!";
+      document.getElementById('modal-fim-jogo').classList.add('ativo');
+    } else if (jogadorHP <= 0) {
+      jogoAcabou = true;
+      document.getElementById('modal-titulo').innerText = "DERROTA...";
+      document.getElementById('modal-mensagem').innerText = "Doc Ock venceu desta vez. Tente novamente!";
+      document.getElementById('modal-fim-jogo').classList.add('ativo');
+    }
+  }
+
+  window.onload = iniciarJogo;
+</script>
+</body>
+</html>
