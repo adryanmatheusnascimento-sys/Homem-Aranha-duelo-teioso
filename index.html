@@ -44,6 +44,9 @@
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
   }
 
   #status-bar {
@@ -54,9 +57,9 @@
     align-items: center;
     border-bottom: 2px solid #e11d48;
     box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     flex-shrink: 0;
-    height: 36px;
+    height: 32px;
   }
 
   .lorde-info {
@@ -69,7 +72,7 @@
   .badge {
     padding: 2px 4px;
     border-radius: 4px;
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     background: rgba(255,255,255,0.08);
   }
 
@@ -81,7 +84,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 4px 6px;
+    padding: 3px 6px;
     background: radial-gradient(circle, #1e1b4b 0%, #090d16 100%);
     position: relative;
     gap: 2px;
@@ -94,8 +97,8 @@
 
   .zona-campo {
     flex: 1;
-    min-height: 60px;
-    max-height: 80px;
+    min-height: 50px;
+    max-height: 70px;
     border: 2px dashed #334155;
     border-radius: 6px;
     display: flex;
@@ -110,9 +113,9 @@
 
   #historico-log {
     text-align: center;
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     color: var(--gold);
-    height: 20px;
+    height: 18px;
     font-style: italic;
     display: flex;
     align-items: center;
@@ -131,7 +134,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     flex-shrink: 0;
     width: 100%;
     max-width: 700px;
@@ -141,21 +144,21 @@
 
   #mao {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     justify-content: flex-start;
     overflow-x: auto;
     width: 100%;
-    height: 90px;
+    height: 78px;
     align-items: center;
     padding-bottom: 2px;
   }
 
   .carta {
-    width: 65px;
-    height: 85px;
+    width: 58px;
+    height: 75px;
     background: var(--card-bg);
     border: 2px solid var(--card-border);
-    border-radius: 6px;
+    border-radius: 5px;
     padding: 2px;
     display: flex;
     flex-direction: column;
@@ -178,32 +181,32 @@
 
   .carta-custo {
     position: absolute;
-    top: -5px;
-    right: -5px;
+    top: -4px;
+    right: -4px;
     background: #eab308;
     color: #0f172a;
     border-radius: 50%;
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: 0.6rem;
+    font-size: 0.55rem;
     border: 1px solid #ffffff;
     z-index: 2;
   }
 
   .carta-img {
     width: 100%;
-    height: 24px;
+    height: 20px;
     object-fit: cover;
-    border-radius: 3px;
+    border-radius: 2px;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .carta-nome {
-    font-size: 0.45rem;
+    font-size: 0.4rem;
     font-weight: bold;
     text-align: center;
     margin-top: 1px;
@@ -215,7 +218,7 @@
   }
 
   .carta-desc {
-    font-size: 0.38rem;
+    font-size: 0.35rem;
     text-align: center;
     color: #94a3b8;
     margin: 1px 0;
@@ -229,25 +232,25 @@
     display: flex;
     justify-content: space-between;
     font-weight: bold;
-    font-size: 0.42rem;
+    font-size: 0.38rem;
     background: rgba(0,0,0,0.5);
-    padding: 1px 3px;
-    border-radius: 3px;
+    padding: 1px 2px;
+    border-radius: 2px;
   }
 
   #btn-passar {
     background: linear-gradient(135deg, #e11d48, #be123c);
     color: white;
     border: 1px solid #f43f5e;
-    padding: 4px 12px;
-    font-size: 0.75rem;
+    padding: 3px 10px;
+    font-size: 0.7rem;
     font-weight: bold;
-    border-radius: 6px;
+    border-radius: 5px;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    height: 28px;
+    height: 24px;
     width: 100%;
-    max-width: 180px;
+    max-width: 160px;
   }
 
   #btn-passar:disabled {
