@@ -29,50 +29,45 @@
   html, body {
     background-color: var(--bg-dark);
     color: var(--text);
-    width: 100vw;
-    min-height: 100vh;
-    min-height: 100dvh;
+    width: 100%;
+    min-height: 100%;
     overflow-y: auto !important;
-    margin: 0;
-    padding: 0;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
   }
 
   #app-container {
     width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
+    max-width: 700px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding-bottom: 30px;
+    gap: 8px;
+    padding: 8px 8px 60px 8px;
   }
 
   #status-bar {
     background: #090d16;
-    padding: 6px 10px;
+    padding: 10px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 2px solid #e11d48;
+    border-radius: 6px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-    font-size: 0.75rem;
-    flex-shrink: 0;
-    height: 38px;
+    font-size: 0.8rem;
   }
 
   .lorde-info {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     font-weight: bold;
   }
 
   .badge {
-    padding: 2px 4px;
+    padding: 2px 6px;
     border-radius: 4px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     background: rgba(255,255,255,0.08);
   }
 
@@ -82,19 +77,16 @@
   #tabuleiro {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 8px;
+    padding: 10px;
     background: radial-gradient(circle, #1e1b4b 0%, #090d16 100%);
-    position: relative;
-    gap: 6px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    gap: 10px;
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
   }
 
   .zona-campo {
-    min-height: 70px;
-    max-height: 85px;
+    min-height: 80px;
     border: 2px dashed #334155;
     border-radius: 6px;
     display: flex;
@@ -102,58 +94,56 @@
     align-items: center;
     gap: 6px;
     background: rgba(15, 23, 42, 0.6);
-    padding: 4px;
+    padding: 6px;
     overflow-x: auto;
     width: 100%;
   }
 
   #historico-log {
     text-align: center;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gold);
-    min-height: 24px;
+    min-height: 28px;
     font-style: italic;
     display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(0,0,0,0.4);
-    border-radius: 4px;
-    padding: 4px;
+    border-radius: 6px;
+    padding: 6px;
     width: 100%;
   }
 
   #painel-inferior {
     background: #0f172a;
-    border-top: 2px solid #334155;
-    padding: 8px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
+    gap: 10px;
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
   }
 
   #mao {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     justify-content: flex-start;
     overflow-x: auto;
     width: 100%;
-    height: 85px;
+    height: 95px;
     align-items: center;
     padding-bottom: 4px;
   }
 
   .carta {
-    width: 58px;
-    height: 75px;
+    width: 64px;
+    height: 84px;
     background: var(--card-bg);
     border: 1.5px solid var(--card-border);
-    border-radius: 5px;
-    padding: 2px;
+    border-radius: 6px;
+    padding: 3px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -175,32 +165,32 @@
 
   .carta-custo {
     position: absolute;
-    top: -4px;
-    right: -4px;
+    top: -5px;
+    right: -5px;
     background: #eab308;
     color: #0f172a;
     border-radius: 50%;
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: 0.55rem;
+    font-size: 0.6rem;
     border: 1px solid #ffffff;
     z-index: 2;
   }
 
   .carta-img {
     width: 100%;
-    height: 20px;
+    height: 24px;
     object-fit: cover;
-    border-radius: 2px;
+    border-radius: 3px;
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .carta-nome {
-    font-size: 0.4rem;
+    font-size: 0.45rem;
     font-weight: bold;
     text-align: center;
     margin-top: 1px;
@@ -212,7 +202,7 @@
   }
 
   .carta-desc {
-    font-size: 0.35rem;
+    font-size: 0.38rem;
     text-align: center;
     color: #94a3b8;
     margin: 1px 0;
@@ -226,25 +216,25 @@
     display: flex;
     justify-content: space-between;
     font-weight: bold;
-    font-size: 0.38rem;
+    font-size: 0.4rem;
     background: rgba(0,0,0,0.5);
-    padding: 1px 2px;
-    border-radius: 2px;
+    padding: 1px 3px;
+    border-radius: 3px;
   }
 
   #btn-passar {
     background: linear-gradient(135deg, #e11d48, #be123c);
     color: white;
     border: 1px solid #f43f5e;
-    padding: 6px 16px;
-    font-size: 0.8rem;
+    padding: 10px 20px;
+    font-size: 0.9rem;
     font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-    height: 34px;
+    height: 42px;
     width: 100%;
-    max-width: 200px;
+    max-width: 240px;
   }
 
   #btn-passar:disabled {
@@ -279,7 +269,7 @@
     background: #1e293b;
     border: 3px solid var(--gold);
     border-radius: 12px;
-    padding: 16px;
+    padding: 20px;
     text-align: center;
     max-width: 320px;
     width: 90%;
@@ -295,23 +285,23 @@
   .modal-card h1 {
     font-size: 1.4rem;
     color: var(--gold);
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     text-transform: uppercase;
   }
 
   .modal-card p {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: #94a3b8;
-    margin-bottom: 12px;
-    line-height: 1.2;
+    margin-bottom: 16px;
+    line-height: 1.3;
   }
 
   .modal-btn {
     background: linear-gradient(135deg, #22c55e, #16a34a);
     color: white;
     border: none;
-    padding: 6px 16px;
-    font-size: 0.85rem;
+    padding: 8px 18px;
+    font-size: 0.9rem;
     font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
@@ -349,7 +339,7 @@
 
 <div class="modal-overlay" id="modal-fim-jogo">
   <div class="modal-card">
-    <div style="font-size: 2.5rem; margin-bottom: 6px;">🏆</div>
+    <div style="font-size: 2.5rem; margin-bottom: 8px;">🏆</div>
     <h1 id="modal-titulo">VITÓRIA GLORIOSA!</h1>
     <p id="modal-mensagem">Você salvou a cidade e derrotou o Doutor Octopus!</p>
     <button class="modal-btn" onclick="location.reload()">Jogar Novamente</button>
