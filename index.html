@@ -278,6 +278,31 @@ body {
   transform: scale(1);
 }
 
+.modal-trofeu {
+  font-size: 5rem;
+  line-height: 1;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 5px 10px rgba(251, 191, 36, 0.35));
+  animation: aparecer-trofeu 0.7s ease both;
+}
+
+.modal-trofeu.quebrada {
+  filter: grayscale(0.8) drop-shadow(0 5px 8px rgba(239, 68, 68, 0.35));
+  transform: rotate(-12deg);
+  animation: tremer-trofeu 0.55s ease both;
+}
+
+@keyframes aparecer-trofeu {
+  from { opacity: 0; transform: translateY(18px) scale(0.55); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes tremer-trofeu {
+  0% { opacity: 0; transform: rotate(-25deg) scale(0.6); }
+  55% { opacity: 1; transform: rotate(12deg) scale(1.12); }
+  100% { opacity: 1; transform: rotate(-12deg) scale(1); }
+}
+
 .modal-card h1 {
   font-size: 2rem;
   color: var(--gold);
@@ -357,13 +382,13 @@ body {
 
 <div id="painel-inferior">
   <div id="mao"></div>
+  <div id="temporizador-turno">Tempo: 30s</div>
   <button id="btn-passar" onclick="passarTurno()">Encerrar Turno</button>
 </div>
 
-<div id="temporizador-turno">Tempo: 30s</div>
-
 <div class="modal-overlay" id="modal-fim-jogo">
   <div class="modal-card">
+    <div id="modal-trofeu" class="modal-trofeu" aria-hidden="true">🏆</div>
     <h1 id="modal-titulo">VITÓRIA GLORIOSA!</h1>
     <p id="modal-mensagem">Você salvou a cidade e derrotou o Doutor Octopus!</p>
     <button class="modal-btn" onclick="location.reload()">Jogar Novamente</button>
@@ -681,12 +706,17 @@ function exibeTelaFimJogo(vitoria) {
   const modal = document.getElementById("modal-fim-jogo");
   const titulo = document.getElementById("modal-titulo");
   const mensagem = document.getElementById("modal-mensagem");
+  const trofeu = document.getElementById("modal-trofeu");
 
   if (vitoria) {
+    trofeu.innerText = "🏆";
+    trofeu.className = "modal-trofeu";
     titulo.innerText = "VITÓRIA GLORIOSA!";
     titulo.style.color = "#fbbf24";
     mensagem.innerText = "Você superou o Doutor Octopus e salvou Nova York!";
   } else {
+    trofeu.innerText = "🏆💥";
+    trofeu.className = "modal-trofeu quebrada";
     titulo.innerText = "DERROTA!";
     titulo.style.color = "#ef4444";
     mensagem.innerText = "O Doutor Octopus dominou a cidade...";
