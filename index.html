@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -135,6 +136,7 @@
     height: 95px;
     align-items: center;
     padding-bottom: 4px;
+    overflow-anchor: none;
   }
 
   .carta {
@@ -242,6 +244,24 @@
     border-color: #475569;
     color: #94a3b8;
     cursor: not-allowed;
+  }
+
+  /* Ajuste somente para celular */
+  @media (max-width: 600px) {
+    #app-container {
+      padding-bottom: calc(110px + env(safe-area-inset-bottom));
+    }
+
+    #btn-passar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 500;
+      width: min(240px, calc(100vw - 32px));
+      max-width: none;
+      touch-action: manipulation;
+    }
   }
 
   .modal-overlay {
@@ -413,7 +433,7 @@
     maoJogador = [];
     campoJogador = [];
     campoIA = [];
-    
+
     comprarCartaJogador(4);
     atualizarInterface();
   }
@@ -505,7 +525,7 @@
     } else if (carta.tipo === 'Feitiço') {
       jogadorEnergia -= carta.custo;
       maoJogador.splice(index, 1);
-      
+
       if (carta.efeito === 'cura') {
         jogadorHP = Math.min(JOGADOR_MAX_HP, jogadorHP + carta.valor);
         document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: +${carta.valor} HP recuperados!`;
@@ -523,7 +543,7 @@
 
   function passarTurno() {
     if (jogoAcabou) return;
-    
+
     document.getElementById('historico-log').innerText = "Turno de Doc Ock...";
     document.getElementById('btn-passar').disabled = true;
 
@@ -533,10 +553,10 @@
         turnoAtual++;
         jogadorEnergiaMax = Math.min(ENERGIA_MAXIMA, jogadorEnergiaMax + INCREMENTO_ENERGIA);
         jogadorEnergia = jogadorEnergiaMax;
-        
+
         campoJogador.forEach(c => c.exausto = false);
         comprarCartaJogador(2);
-        
+
         turnoIA();
         atualizarInterface();
         document.getElementById('btn-passar').disabled = false;
@@ -555,7 +575,7 @@
 
   function turnoIA() {
     if (jogoAcabou) return;
-    
+
     if (baralhoIA.length > 0 && campoIA.length < MAX_CAMPO) {
       let cartaIA = baralhoIA.pop();
       campoIA.push(cartaIA);
