@@ -302,10 +302,21 @@ body {
 }
 
 #temporizador-turno {
+  position: fixed;
+  top: 72px;
+  right: 12px;
+  z-index: 100;
+  min-width: 100px;
+  padding: 9px 13px;
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(9, 13, 22, 0.95);
   color: var(--gold);
   font-weight: bold;
-  font-size: 0.9rem;
+  font-size: 1rem;
   text-align: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }
 
 @media (max-width: 600px) {
@@ -321,7 +332,6 @@ body {
 }
 </style>
 </head>
-
 <body>
 
 <div id="status-bar">
@@ -330,9 +340,7 @@ body {
     <span class="badge hp-text">HP: <span id="ia-hp">400</span></span>
   </div>
 
-  <div id="turno-txt" style="font-weight: bold; color: var(--gold);">
-    Turno 1
-  </div>
+  <div id="turno-txt" style="font-weight: bold; color: var(--gold);">Turno 1</div>
 
   <div class="lorde-info">
     <span>HOMEM-ARANHA</span>
@@ -349,9 +357,10 @@ body {
 
 <div id="painel-inferior">
   <div id="mao"></div>
-  <div id="temporizador-turno">Tempo: 30s</div>
   <button id="btn-passar" onclick="passarTurno()">Encerrar Turno</button>
 </div>
+
+<div id="temporizador-turno">Tempo: 30s</div>
 
 <div class="modal-overlay" id="modal-fim-jogo">
   <div class="modal-card">
@@ -394,7 +403,6 @@ const BARALHO_IA = [
 
 let turno = 1;
 let meuTurno = true;
-
 const TEMPO_TURNO = 30;
 let tempoRestante = TEMPO_TURNO;
 let intervaloTemporizador = null;
@@ -449,7 +457,6 @@ function iniciarJogo() {
 
 function iniciarTemporizador() {
   clearInterval(intervaloTemporizador);
-
   tempoRestante = TEMPO_TURNO;
   atualizarTemporizador();
 
@@ -485,8 +492,6 @@ function jogarCarta(index) {
   if (!meuTurno || jogoEncerrado) return;
 
   const carta = jogador.mao[index];
-
-  if (!carta) return;
 
   if (carta.custo > jogador.energia) {
     setLog("⚠️ Energia insuficiente para jogar esta carta!");
@@ -546,8 +551,6 @@ function atacarComUnidade(idxAtacante) {
 
   const atacante = jogador.campo[idxAtacante];
 
-  if (!atacante) return;
-
   if (atacante.jaAtacou) {
     setLog(`⚠️ ${atacante.nome} já combateu neste turno!`);
     return;
@@ -558,7 +561,6 @@ function atacarComUnidade(idxAtacante) {
     const alvo = ia.campo[alvoIdx];
 
     aplicarDanoUnidade(alvo, atacante.atk);
-
     setLog(`⚔️ ${atacante.nome} atacou ${alvo.nome} (${atacante.atk} dano)!`);
 
     if (alvo.hp <= 0) {
@@ -580,7 +582,6 @@ function passarTurno() {
   if (!meuTurno || jogoEncerrado) return;
 
   clearInterval(intervaloTemporizador);
-
   meuTurno = false;
 
   document.getElementById("btn-passar").disabled = true;
@@ -591,8 +592,6 @@ function passarTurno() {
 }
 
 function turnoIA() {
-  if (jogoEncerrado) return;
-
   turno++;
 
   ia.energiaMax = Math.min(
@@ -601,7 +600,6 @@ function turnoIA() {
   );
 
   ia.energia = ia.energiaMax;
-
   comprarCarta(ia, BARALHO_IA);
 
   while (ia.campo.length < MAX_CAMPO) {
@@ -644,20 +642,17 @@ function turnoIA() {
 
   checarVitoria();
 
-  if (jogoEncerrado) return;
-
   jogador.energiaMax = Math.min(
     ENERGIA_MAXIMA,
     ENERGIA_INICIAL + ((turno - 1) * INCREMENTO_ENERGIA)
   );
 
   jogador.energia = jogador.energiaMax;
-
-  jogador.campo.forEach(u => {
-    u.jaAtacou = false;
-  });
+  jogador.campo.forEach(u => u.jaAtacou = false);
 
   comprarCarta(jogador, BARALHO_JOGADOR);
+
+  if (jogoEncerrado) return;
 
   meuTurno = true;
 
@@ -678,9 +673,7 @@ function checarVitoria() {
 
     document.getElementById("btn-passar").disabled = true;
 
-    setTimeout(() => {
-      exibeTelaFimJogo(ia.hp <= 0);
-    }, 300);
+    setTimeout(() => exibeTelaFimJogo(ia.hp <= 0), 300);
   }
 }
 
@@ -713,11 +706,9 @@ function atualizarInterface() {
     `${jogador.energia}/${jogador.energiaMax}`;
 
   document.getElementById("ia-hp").innerText = Math.max(0, ia.hp);
-
   document.getElementById("turno-txt").innerText = `Turno ${turno}`;
 
   const divMao = document.getElementById("mao");
-
   divMao.innerHTML = "";
 
   jogador.mao.forEach((carta, i) => {
@@ -727,14 +718,10 @@ function atualizarInterface() {
   });
 
   const campoJ = document.getElementById("campo-jogador");
-
   campoJ.innerHTML = "";
 
   jogador.campo.forEach((carta, i) => {
-    const el = criarElementoCarta(
-      carta,
-      () => atacarComUnidade(i)
-    );
+    const el = criarElementoCarta(carta, () => atacarComUnidade(i));
 
     if (carta.jaAtacou) {
       el.classList.add("exasto");
@@ -744,13 +731,10 @@ function atualizarInterface() {
   });
 
   const campoIA = document.getElementById("campo-ia");
-
   campoIA.innerHTML = "";
 
   ia.campo.forEach(carta => {
-    campoIA.appendChild(
-      criarElementoCarta(carta, null)
-    );
+    campoIA.appendChild(criarElementoCarta(carta, null));
   });
 }
 
@@ -765,11 +749,8 @@ function criarElementoCarta(carta, onClick) {
 
   el.innerHTML = `
     <div class="carta-custo">${carta.custo}</div>
-
     <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
-
     <div class="carta-nome">${carta.nome}</div>
-
     <div class="carta-desc">${carta.desc || ''}</div>
 
     ${carta.tipo === 'Unidade' ? `
@@ -786,6 +767,5 @@ function criarElementoCarta(carta, onClick) {
 
 iniciarJogo();
 </script>
-
 </body>
 </html>
