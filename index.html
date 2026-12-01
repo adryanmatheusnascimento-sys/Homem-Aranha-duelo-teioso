@@ -101,6 +101,10 @@ body {
 }
 
 #painel-inferior {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  width: 100%;
   background: #0f172a;
   border-top: 2px solid #334155;
   padding: 8px;
@@ -209,6 +213,10 @@ body {
 }
 
 #btn-passar {
+  min-height: 44px;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 21;
   background: linear-gradient(135deg, #e11d48, #be123c);
   color: white;
   border: 1px solid #f43f5e;
@@ -292,8 +300,28 @@ body {
   border-radius: 8px;
   cursor: pointer;
 }
+
+#temporizador-turno {
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  #painel-inferior {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  #btn-passar {
+    width: min(100%, 280px);
+    min-height: 48px;
+    font-size: 1rem;
+  }
+}
 </style>
 </head>
+
 <body>
 
 <div id="status-bar">
@@ -301,7 +329,11 @@ body {
     <span>DOUTOR OCTOPUS (IA)</span>
     <span class="badge hp-text">HP: <span id="ia-hp">400</span></span>
   </div>
-  <div id="turno-txt" style="font-weight: bold; color: var(--gold);">Turno 1</div>
+
+  <div id="turno-txt" style="font-weight: bold; color: var(--gold);">
+    Turno 1
+  </div>
+
   <div class="lorde-info">
     <span>HOMEM-ARANHA</span>
     <span class="badge hp-text">HP: <span id="jogador-hp">350</span></span>
@@ -317,6 +349,7 @@ body {
 
 <div id="painel-inferior">
   <div id="mao"></div>
+  <div id="temporizador-turno">Tempo: 30s</div>
   <button id="btn-passar" onclick="passarTurno()">Encerrar Turno</button>
 </div>
 
@@ -361,11 +394,31 @@ const BARALHO_IA = [
 
 let turno = 1;
 let meuTurno = true;
-const jogador = { hp: JOGADOR_MAX_HP, energiaMax: ENERGIA_INICIAL, energia: ENERGIA_INICIAL, mao: [], campo: [] };
-const ia = { hp: IA_MAX_HP, energiaMax: ENERGIA_INICIAL, energia: ENERGIA_INICIAL, mao: [], campo: [] };
+
+const TEMPO_TURNO = 30;
+let tempoRestante = TEMPO_TURNO;
+let intervaloTemporizador = null;
+let jogoEncerrado = false;
+
+const jogador = {
+  hp: JOGADOR_MAX_HP,
+  energiaMax: ENERGIA_INICIAL,
+  energia: ENERGIA_INICIAL,
+  mao: [],
+  campo: []
+};
+
+const ia = {
+  hp: IA_MAX_HP,
+  energiaMax: ENERGIA_INICIAL,
+  energia: ENERGIA_INICIAL,
+  mao: [],
+  campo: []
+};
 
 function aplicarDanoUnidade(unidade, dano) {
   let danoRestante = dano;
+
   if (unidade.escudo > 0) {
     if (unidade.escudo >= danoRestante) {
       unidade.escudo -= danoRestante;
@@ -375,15 +428,50 @@ function aplicarDanoUnidade(unidade, dano) {
       unidade.escudo = 0;
     }
   }
+
   if (danoRestante > 0) {
     unidade.hp -= danoRestante;
   }
 }
 
 function iniciarJogo() {
-  for (let i = 0; i < 4; i++) comprarCarta(jogador, BARALHO_JOGADOR);
-  for (let i = 0; i < 5; i++) comprarCarta(ia, BARALHO_IA);
+  for (let i = 0; i < 4; i++) {
+    comprarCarta(jogador, BARALHO_JOGADOR);
+  }
+
+  for (let i = 0; i < 5; i++) {
+    comprarCarta(ia, BARALHO_IA);
+  }
+
   atualizarInterface();
+  iniciarTemporizador();
+}
+
+function iniciarTemporizador() {
+  clearInterval(intervaloTemporizador);
+
+  tempoRestante = TEMPO_TURNO;
+  atualizarTemporizador();
+
+  intervaloTemporizador = setInterval(() => {
+    if (!meuTurno || jogoEncerrado) return;
+
+    tempoRestante--;
+    atualizarTemporizador();
+
+    if (tempoRestante <= 0) {
+      setLog("⏰ Tempo esgotado! Seu turno foi encerrado automaticamente.");
+      passarTurno();
+    }
+  }, 1000);
+}
+
+function atualizarTemporizador() {
+  const el = document.getElementById("temporizador-turno");
+
+  if (el) {
+    el.innerText = `Tempo: ${tempoRestante}s`;
+  }
 }
 
 function comprarCarta(p, baralho) {
@@ -394,12 +482,17 @@ function comprarCarta(p, baralho) {
 }
 
 function jogarCarta(index) {
-  if (!meuTurno) return;
+  if (!meuTurno || jogoEncerrado) return;
+
   const carta = jogador.mao[index];
+
+  if (!carta) return;
+
   if (carta.custo > jogador.energia) {
     setLog("⚠️ Energia insuficiente para jogar esta carta!");
     return;
   }
+
   if (carta.tipo === "Feitiço") {
     if (carta.efeito === "escudo" && jogador.campo.length === 0) {
       setLog("⚠️ Você precisa de ao menos um herói no campo para dar Escudo!");
@@ -418,13 +511,17 @@ function jogarCarta(index) {
   if (carta.efeito === "cura") {
     jogador.hp = Math.min(JOGADOR_MAX_HP, jogador.hp + carta.valor);
     setLog(`✨ Você usou ${carta.nome} (+${carta.valor} HP)!`);
+
   } else if (carta.efeito === "escudo") {
     jogador.campo[0].escudo += carta.valor;
     setLog(`🛡️ +${carta.valor} Escudo concedido a ${jogador.campo[0].nome}!`);
+
   } else if (carta.efeito === "dano") {
     if (ia.campo.length > 0) {
       aplicarDanoUnidade(ia.campo[0], carta.valor);
+
       setLog(`💥 ${carta.nome} causou ${carta.valor} de dano em ${ia.campo[0].nome}!`);
+
       if (ia.campo[0].hp <= 0) {
         setLog(`💀 ${ia.campo[0].nome} foi destruído!`);
         ia.campo.splice(0, 1);
@@ -433,6 +530,7 @@ function jogarCarta(index) {
       ia.hp -= carta.valor;
       setLog(`💥 ${carta.nome} atingiu o Doutor Octopus diretamente (${carta.valor} dano)!`);
     }
+
   } else if (carta.tipo === "Unidade") {
     carta.jaAtacou = false;
     jogador.campo.push(carta);
@@ -444,17 +542,25 @@ function jogarCarta(index) {
 }
 
 function atacarComUnidade(idxAtacante) {
-  if (!meuTurno) return;
+  if (!meuTurno || jogoEncerrado) return;
+
   const atacante = jogador.campo[idxAtacante];
+
+  if (!atacante) return;
+
   if (atacante.jaAtacou) {
     setLog(`⚠️ ${atacante.nome} já combateu neste turno!`);
     return;
   }
+
   if (ia.campo.length > 0) {
     let alvoIdx = 0;
     const alvo = ia.campo[alvoIdx];
+
     aplicarDanoUnidade(alvo, atacante.atk);
+
     setLog(`⚔️ ${atacante.nome} atacou ${alvo.nome} (${atacante.atk} dano)!`);
+
     if (alvo.hp <= 0) {
       setLog(`💀 ${alvo.nome} inimigo foi derrotado!`);
       ia.campo.splice(alvoIdx, 1);
@@ -463,44 +569,69 @@ function atacarComUnidade(idxAtacante) {
     ia.hp -= atacante.atk;
     setLog(`⚔️ ${atacante.nome} atacou o DOUTOR OCTOPUS diretamente (${atacante.atk} dano)!`);
   }
+
   atacante.jaAtacou = true;
+
   checarVitoria();
   atualizarInterface();
 }
 
 function passarTurno() {
-  if (!meuTurno) return;
+  if (!meuTurno || jogoEncerrado) return;
+
+  clearInterval(intervaloTemporizador);
+
   meuTurno = false;
+
   document.getElementById("btn-passar").disabled = true;
+
   setLog("Turno do DOUTOR OCTOPUS...");
+
   setTimeout(turnoIA, 1000);
 }
 
 function turnoIA() {
+  if (jogoEncerrado) return;
+
   turno++;
-  ia.energiaMax = Math.min(ENERGIA_MAXIMA, ENERGIA_INICIAL + ((turno - 1) * INCREMENTO_ENERGIA));
+
+  ia.energiaMax = Math.min(
+    ENERGIA_MAXIMA,
+    ENERGIA_INICIAL + ((turno - 1) * INCREMENTO_ENERGIA)
+  );
+
   ia.energia = ia.energiaMax;
+
   comprarCarta(ia, BARALHO_IA);
 
   while (ia.campo.length < MAX_CAMPO) {
     const escolhasInvocacao = ia.mao
       .map((c, idx) => ({ carta: c, idx }))
-      .filter(item => item.carta.tipo === "Unidade" && item.carta.custo <= ia.energia)
+      .filter(item =>
+        item.carta.tipo === "Unidade" &&
+        item.carta.custo <= ia.energia
+      )
       .sort((a, b) => b.carta.custo - a.carta.custo);
-    
+
     if (escolhasInvocacao.length === 0) break;
+
     const escolhida = escolhasInvocacao[0];
+
     ia.energia -= escolhida.carta.custo;
     ia.campo.push(escolhida.carta);
     ia.mao.splice(escolhida.idx, 1);
+
     setLog(`🤖 Doutor Octopus invocou ${escolhida.carta.nome}!`);
   }
 
   ia.campo.forEach(unidadeIA => {
     if (jogador.campo.length > 0) {
       const alvo = jogador.campo[0];
+
       aplicarDanoUnidade(alvo, unidadeIA.atk);
+
       setLog(`⚡ ${unidadeIA.nome} atacou ${alvo.nome} (${unidadeIA.atk} dano)!`);
+
       if (alvo.hp <= 0) {
         setLog(`💀 Seu ${alvo.nome} foi destruído!`);
         jogador.campo.shift();
@@ -512,21 +643,44 @@ function turnoIA() {
   });
 
   checarVitoria();
-  jogador.energiaMax = Math.min(ENERGIA_MAXIMA, ENERGIA_INICIAL + ((turno - 1) * INCREMENTO_ENERGIA));
+
+  if (jogoEncerrado) return;
+
+  jogador.energiaMax = Math.min(
+    ENERGIA_MAXIMA,
+    ENERGIA_INICIAL + ((turno - 1) * INCREMENTO_ENERGIA)
+  );
+
   jogador.energia = jogador.energiaMax;
-  jogador.campo.forEach(u => u.jaAtacou = false);
+
+  jogador.campo.forEach(u => {
+    u.jaAtacou = false;
+  });
+
   comprarCarta(jogador, BARALHO_JOGADOR);
 
   meuTurno = true;
+
   document.getElementById("btn-passar").disabled = false;
+
   atualizarInterface();
+  iniciarTemporizador();
 }
 
 function checarVitoria() {
-  if (ia.hp <= 0) {
-    setTimeout(() => exibeTelaFimJogo(true), 300);
-  } else if (jogador.hp <= 0) {
-    setTimeout(() => exibeTelaFimJogo(false), 300);
+  if (jogoEncerrado) return;
+
+  if (ia.hp <= 0 || jogador.hp <= 0) {
+    jogoEncerrado = true;
+    meuTurno = false;
+
+    clearInterval(intervaloTemporizador);
+
+    document.getElementById("btn-passar").disabled = true;
+
+    setTimeout(() => {
+      exibeTelaFimJogo(ia.hp <= 0);
+    }, 300);
   }
 }
 
@@ -534,6 +688,7 @@ function exibeTelaFimJogo(vitoria) {
   const modal = document.getElementById("modal-fim-jogo");
   const titulo = document.getElementById("modal-titulo");
   const mensagem = document.getElementById("modal-mensagem");
+
   if (vitoria) {
     titulo.innerText = "VITÓRIA GLORIOSA!";
     titulo.style.color = "#fbbf24";
@@ -543,6 +698,7 @@ function exibeTelaFimJogo(vitoria) {
     titulo.style.color = "#ef4444";
     mensagem.innerText = "O Doutor Octopus dominou a cidade...";
   }
+
   modal.classList.add("ativo");
 }
 
@@ -552,41 +708,70 @@ function setLog(texto) {
 
 function atualizarInterface() {
   document.getElementById("jogador-hp").innerText = Math.max(0, jogador.hp);
-  document.getElementById("jogador-energia").innerText = `${jogador.energia}/${jogador.energiaMax}`;
+
+  document.getElementById("jogador-energia").innerText =
+    `${jogador.energia}/${jogador.energiaMax}`;
+
   document.getElementById("ia-hp").innerText = Math.max(0, ia.hp);
+
   document.getElementById("turno-txt").innerText = `Turno ${turno}`;
 
   const divMao = document.getElementById("mao");
+
   divMao.innerHTML = "";
+
   jogador.mao.forEach((carta, i) => {
-    divMao.appendChild(criarElementoCarta(carta, () => jogarCarta(i)));
+    divMao.appendChild(
+      criarElementoCarta(carta, () => jogarCarta(i))
+    );
   });
 
   const campoJ = document.getElementById("campo-jogador");
+
   campoJ.innerHTML = "";
+
   jogador.campo.forEach((carta, i) => {
-    const el = criarElementoCarta(carta, () => atacarComUnidade(i));
-    if (carta.jaAtacou) el.classList.add("exasto");
+    const el = criarElementoCarta(
+      carta,
+      () => atacarComUnidade(i)
+    );
+
+    if (carta.jaAtacou) {
+      el.classList.add("exasto");
+    }
+
     campoJ.appendChild(el);
   });
 
   const campoIA = document.getElementById("campo-ia");
+
   campoIA.innerHTML = "";
+
   ia.campo.forEach(carta => {
-    campoIA.appendChild(criarElementoCarta(carta, null));
+    campoIA.appendChild(
+      criarElementoCarta(carta, null)
+    );
   });
 }
 
 function criarElementoCarta(carta, onClick) {
   const el = document.createElement("div");
+
   el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
-  if (onClick) el.onclick = onClick;
+
+  if (onClick) {
+    el.onclick = onClick;
+  }
 
   el.innerHTML = `
     <div class="carta-custo">${carta.custo}</div>
+
     <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+
     <div class="carta-nome">${carta.nome}</div>
+
     <div class="carta-desc">${carta.desc || ''}</div>
+
     ${carta.tipo === 'Unidade' ? `
       <div class="carta-stats">
         <span style="color: #ef4444">⚔️ ${carta.atk}</span>
@@ -595,10 +780,12 @@ function criarElementoCarta(carta, onClick) {
       </div>
     ` : ''}
   `;
+
   return el;
 }
 
 iniciarJogo();
 </script>
+
 </body>
 </html>
