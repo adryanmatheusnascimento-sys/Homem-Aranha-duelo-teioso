@@ -392,4 +392,215 @@
     { nome: "VENOM HEROICO", tipo: "Unidade", custo: 4, atk: 50, hp: 60, hpMax: 60, escudo: 10, img: "https://placehold.co/120x80/020617/ffffff?text=Venom" },
     { nome: "ARANHA DE FERRO", tipo: "Unidade", custo: 5, atk: 55, hp: 75, hpMax: 75, escudo: 25, img: "https://placehold.co/120x80/991b1b/fbbf24?text=Iron+Spider" },
     { nome: "CAPITÃO AMÉRICA", tipo: "Unidade", custo: 5, atk: 40, hp: 90, hpMax: 90, escudo: 30, img: "https://placehold.co/120x80/1d4ed8/ffffff?text=Capitan" },
-    { nome: "PORCO-ARANHA", tipo: "Unidade", custo: 2, atk: 20, hp: 40, hpMax:
+    { nome: "PORCO-ARANHA", tipo: "Unidade", custo: 2, atk: 20, hp: 40, hpMax: 40, escudo: 15, img: "https://placehold.co/120x80/f472b6/ffffff?text=Porco-Aranha" },
+    { nome: "ARANHA NOIR", tipo: "Unidade", custo: 3, atk: 40, hp: 45, hpMax: 45, escudo: 5, img: "https://placehold.co/120x80/1f2937/ffffff?text=Aranha+Noir" },
+    { nome: "SILK", tipo: "Unidade", custo: 3, atk: 30, hp: 60, hpMax: 60, escudo: 20, img: "https://placehold.co/120x80/e2e8f0/0f172a?text=Silk" },
+    { nome: "CHANCE DE OURO", tipo: "Feitiço", custo: 2, desc: "+45 HP Cura", efeito: "cura", valor: 45, img: "https://placehold.co/120x80/10b981/ffffff?text=Cura+M%C3%A1xima" },
+    { nome: "IMPACTO DE TEIA", tipo: "Feitiço", custo: 5, desc: "70 Dano Direto", efeito: "dano", valor: 70, img: "https://placehold.co/120x80/6366f1/ffffff?text=Super+Teia" },
+    { nome: "SENTIDO ARANHA", tipo: "Feitiço", custo: 1, desc: "+25 HP Cura", efeito: "cura", valor: 25, img: "https://placehold.co/120x80/16a34a/ffffff?text=Cura" },
+    { nome: "ESCUDO DE ENERGIA", tipo: "Feitiço", custo: 2, desc: "+25 Escudo Herói", efeito: "escudo", valor: 25, img: "https://placehold.co/120x80/0284c7/ffffff?text=Escudo" },
+    { nome: "DISPARO DE TEIA", tipo: "Feitiço", custo: 1, desc: "20 Dano Direto", efeito: "dano", valor: 20, img: "https://placehold.co/120x80/4f46e5/ffffff?text=Teia" },
+    { nome: "GRANADA DE TEIA", tipo: "Feitiço", custo: 3, desc: "40 Dano Direto", efeito: "dano", valor: 40, img: "https://placehold.co/120x80/9333ea/ffffff?text=Granada" },
+    { nome: "SOBRECARGA TEIOSA", tipo: "Feitiço", custo: 4, desc: "55 Dano Direto", efeito: "dano", valor: 55, img: "https://placehold.co/120x80/c084fc/ffffff?text=Sobrecarga" }
+  ];
+
+  const CARTAS_BASE_IA = [
+    { nome: "CAPANGA OSCORP", tipo: "Unidade", custo: 1, atk: 20, hp: 35, hpMax: 35, escudo: 5, img: "https://placehold.co/120x80/334155/ffffff?text=Capanga" },
+    { nome: "ELECTRO", tipo: "Unidade", custo: 2, atk: 35, hp: 40, hpMax: 40, escudo: 10, img: "https://placehold.co/120x80/eab308/0f172a?text=Electro" },
+    { nome: "LAGARTO", tipo: "Unidade", custo: 3, atk: 40, hp: 60, hpMax: 60, escudo: 10, img: "https://placehold.co/120x80/166534/ffffff?text=Lagarto" },
+    { nome: "RINO", tipo: "Unidade", custo: 3, atk: 35, hp: 75, hpMax: 75, escudo: 30, img: "https://placehold.co/120x80/475569/ffffff?text=Rino" },
+    { nome: "MYSTERIO", tipo: "Unidade", custo: 4, atk: 45, hp: 55, hpMax: 55, escudo: 20, img: "https://placehold.co/120x80/581c87/ffffff?text=Mysterio" },
+    { nome: "DUENDE VERDE", tipo: "Unidade", custo: 4, atk: 55, hp: 65, hpMax: 65, escudo: 15, img: "https://placehold.co/120x80/15803d/ffffff?text=Duende" },
+    { nome: "CARNIFICINA", tipo: "Unidade", custo: 5, atk: 70, hp: 80, hpMax: 80, escudo: 20, img: "https://placehold.co/120x80/7f1d1d/ffffff?text=Carnificina" }
+  ];
+
+  function embaralhar(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function iniciarJogo() {
+    baralhoJogador = embaralhar(CARTAS_BASE_JOGADOR);
+    baralhoIA = embaralhar(CARTAS_BASE_IA);
+    maoJogador = [];
+    campoJogador = [];
+    campoIA = [];
+    
+    comprarCartaJogador(4);
+    atualizarInterface();
+  }
+
+  function comprarCartaJogador(qtd = 1) {
+    for(let i = 0; i < qtd; i++) {
+      if(baralhoJogador.length > 0) {
+        maoJogador.push(baralhoJogador.pop());
+      }
+    }
+  }
+
+  function atualizarInterface() {
+    document.getElementById('jogador-hp').innerText = jogadorHP;
+    document.getElementById('ia-hp').innerText = iaHP;
+    document.getElementById('jogador-energia').innerText = `${jogadorEnergia}/${jogadorEnergiaMax}`;
+    document.getElementById('turno-txt').innerText = `Turno ${turnoAtual}`;
+
+    let divMao = document.getElementById('mao');
+    divMao.innerHTML = '';
+    maoJogador.forEach((carta, index) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
+      el.innerHTML = `
+        <div class="carta-custo">${carta.custo}</div>
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-desc">${carta.desc || (carta.atk + ' ATK / ' + carta.hp + ' HP')}</div>
+        <div class="carta-stats">
+          <span>${carta.tipo === 'Unidade' ? '💥' + carta.atk : '✨'}</span>
+          <span>${carta.tipo === 'Unidade' ? '🛡️' + carta.escudo : ''}</span>
+        </div>
+      `;
+      el.onclick = () => jogarCarta(index);
+      divMao.appendChild(el);
+    });
+
+    let divCampoJogador = document.getElementById('campo-jogador');
+    divCampoJogador.innerHTML = '';
+    campoJogador.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoJogador.appendChild(el);
+    });
+
+    let divCampoIA = document.getElementById('campo-ia');
+    divCampoIA.innerHTML = '';
+    campoIA.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoIA.appendChild(el);
+    });
+  }
+
+  function jogarCarta(index) {
+    if (jogoAcabou) return;
+    let carta = maoJogador[index];
+
+    if (jogadorEnergia < carta.custo) {
+      document.getElementById('historico-log').innerText = "Energia insuficiente!";
+      return;
+    }
+
+    if (carta.tipo === 'Unidade') {
+      if (campoJogador.length >= MAX_CAMPO) {
+        document.getElementById('historico-log').innerText = "Campo cheio (máx 3 unidades)!";
+        return;
+      }
+      jogadorEnergia -= carta.custo;
+      maoJogador.splice(index, 1);
+      campoJogador.push({ ...carta, exausto: true });
+      document.getElementById('historico-log').innerText = `Você invocou ${carta.nome}!`;
+    } else if (carta.tipo === 'Feitiço') {
+      jogadorEnergia -= carta.custo;
+      maoJogador.splice(index, 1);
+      
+      if (carta.efeito === 'cura') {
+        jogadorHP = Math.min(JOGADOR_MAX_HP, jogadorHP + carta.valor);
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: +${carta.valor} HP recuperados!`;
+      } else if (carta.efeito === 'dano') {
+        iaHP = Math.max(0, iaHP - carta.valor);
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: ${carta.valor} de dano em Doc Ock!`;
+        verificarFimDeJogo();
+      } else if (carta.efeito === 'escudo') {
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: Escudo aplicado!`;
+      }
+    }
+
+    atualizarInterface();
+  }
+
+  function passarTurno() {
+    if (jogoAcabou) return;
+    
+    document.getElementById('historico-log').innerText = "Turno de Doc Ock...";
+    document.getElementById('btn-passar').disabled = true;
+
+    setTimeout(() => {
+      executarCombateEIA();
+      if (!jogoAcabox = true) {} // safe check
+      if (!jogoAcabou) {
+        turnoAtual++;
+        jogadorEnergiaMax = Math.min(ENERGIA_MAXIMA, jogadorEnergiaMax + INCREMENTO_ENERGIA);
+        jogadorEnergia = jogadorEnergiaMax;
+        
+        campoJogador.forEach(c => c.exausto = false);
+        comprarCartaJogador(2);
+        
+        turnoIA();
+        atualizarInterface();
+        document.getElementById('btn-passar').disabled = false;
+      }
+    }, 1000);
+  }
+
+  function executarCombateEIA() {
+    campoJogador.forEach(unidade => {
+      if (iaHP > 0) {
+        iaHP = Math.max(0, iaHP - unidade.atk);
+      }
+    });
+    verificarFimDeJogo();
+  }
+
+  function turnoIA() {
+    if (jogoAcabou) return;
+    
+    if (baralhoIA.length > 0 && campoIA.length < MAX_CAMPO) {
+      let cartaIA = baralhoIA.pop();
+      campoIA.push(cartaIA);
+      document.getElementById('historico-log').innerText = `Doc Ock invocou ${cartaIA.nome}!`;
+    }
+
+    campoIA.forEach(unidade => {
+      jogadorHP = Math.max(0, jogadorHP - unidade.atk);
+    });
+
+    verificarFimDeJogo();
+  }
+
+  function verificarFimDeJogo() {
+    if (iaHP <= 0) {
+      jogoAcabou = true;
+      document.getElementById('modal-titulo').innerText = "VITÓRIA GLORIOSA!";
+      document.getElementById('modal-mensagem').innerText = "Você salvou a cidade e derrotou o Doutor Octopus!";
+      document.getElementById('modal-fim-jogo').classList.add('ativo');
+    } else if (jogadorHP <= 0) {
+      jogoAcabou = true;
+      document.getElementById('modal-titulo').innerText = "DERROTA...";
+      document.getElementById('modal-mensagem').innerText = "Doc Ock venceu desta vez. Tente novamente!";
+      document.getElementById('modal-fim-jogo').classList.add('ativo');
+    }
+  }
+
+  window.onload = iniciarJogo;
+</script>
+</body>
+</html>
