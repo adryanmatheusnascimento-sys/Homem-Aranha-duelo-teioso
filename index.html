@@ -23,6 +23,7 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html, body {
@@ -31,10 +32,11 @@
     width: 100vw;
     min-height: 100vh;
     min-height: 100dvh;
-    overflow-y: auto !important; /* Libera o scroll vertical nativo */
+    overflow-y: auto !important;
     margin: 0;
     padding: 0;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   #app-container {
@@ -44,6 +46,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    padding-bottom: 30px;
   }
 
   #status-bar {
@@ -437,11 +440,160 @@
     document.getElementById('jogador-hp').innerText = jogadorHP;
     document.getElementById('ia-hp').innerText = iaHP;
     document.getElementById('jogador-energia').innerText = `${jogadorEnergia}/${jogadorEnergiaMax}`;
-    document.getElementById('turno-txt').innerText = `Turno ${turnoAtual}`;  let divMao = document.getElementById('mao'); divMao.innerHTML = ''; maoJogador.forEach((carta, index) => { let el = document.createElement('div'); el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
+    document.getElementById('turno-txt').innerText = `Turno ${turnoAtual}`;
+
+    let divMao = document.getElementById('mao');
+    divMao.innerHTML = '';
+    maoJogador.forEach((carta, index) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
       el.innerHTML = `
         <div class="carta-custo">${carta.custo}</div>
         <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
         <div class="carta-nome">${carta.nome}</div>
         <div class="carta-desc">${carta.desc || (carta.atk + ' ATK / ' + carta.hp + ' HP')}</div>
         <div class="carta-stats">
-          <span>${carta.tipo === 'Unidade' ? '
+          <span>${carta.tipo === 'Unidade' ? '💥' + carta.atk : '✨'}</span>
+          <span>${carta.tipo === 'Unidade' ? '🛡️' + carta.escudo : ''}</span>
+        </div>
+      `;
+      el.onclick = () => jogarCarta(index);
+      divMao.appendChild(el);
+    });
+
+    let divCampoJogador = document.getElementById('campo-jogador');
+    divCampoJogador.innerHTML = '';
+    campoJogador.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoJogador.appendChild(el);
+    });
+
+    let divCampoIA = document.getElementById('campo-ia');
+    divCampoIA.innerHTML = '';
+    campoIA.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoIA.appendChild(el);
+    });
+  }
+
+  function jogarCarta(index) {
+    if (jogoAcabou) return;
+    let carta = maoJogador[index];
+
+    if (jogadorEnergia < carta.custo) {
+      document.getElementById('historico-log').innerText = "Energia insuficiente!";
+      return;
+    }
+
+    if (carta.tipo === 'Unidade') {
+      if (campoJogador.length >= MAX_CAMPO) {
+        document.getElementById('historico-log').innerText = "Campo cheio (máx 3 unidades)!";
+        return;
+      }
+      jogadorEnergia -= carta.custo;
+      maoJogador.splice(index, 1);
+      campoJogador.push({ ...carta, exausto: true });
+      document.getElementById('historico-log').innerText = `Você invocou ${carta.nome}!`;
+    } else if (carta.tipo === 'Feitiço') {
+      jogadorEnergia -= carta.custo;
+      maoJogador.splice(index, 1);
+      
+      if (carta.efeito === 'cura') {
+        jogadorHP = Math.min(JOGADOR_MAX_HP, jogadorHP + carta.valor);
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: +${carta.valor} HP recuperados!`;
+      } else if (carta.efeito === 'dano') {
+        iaHP = Math.max(0, iaHP - carta.valor);
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: ${carta.valor} de dano em Doc Ock!`;
+        verificarFimDeJogo();
+      } else if (carta.efeito === 'escudo') {
+        document.getElementById('historico-log').innerText = `Feitiço ${carta.nome}: Escudo aplicado!`;
+      }
+    }
+
+    atualizarInterface();
+  }
+
+  function passarTurno() {
+    if (jogoAcabou) return;
+    
+    document.getElementById('historico-log').innerText = "Turno de Doc Ock...";
+    document.getElementById('btn-passar').disabled = true;
+
+    setTimeout(() => {
+      executarCombateEIA();
+      if (!jogoAcabou) {
+        turnoAtual++;
+        jogadorEnergiaMax = Math.min(ENERGIA_MAXIMA, jogadorEnergiaMax + INCREMENTO_ENERGIA);
+        jogadorEnergia = jogadorEnergiaMax;
+        
+        campoJogador.forEach(c => c.exausto = false);
+        comprarCartaJogador(2);
+        
+        turnoIA();
+        atualizarInterface();
+        document.getElementById('btn-passar').disabled = false;
+      }
+    }, 1000);
+  }
+
+  function executarCombateEIA() {
+    campoJogador.forEach(unidade => {
+      if (iaHP > 0) {
+        iaHP = Math.max(0, iaHP - unidade.atk);
+      }
+    });
+    verificarFimDeJogo();
+  }
+
+  function turnoIA() {
+    if (jogoAcabou) return;
+    
+    if (baralhoIA.length > 0 && campoIA.length < MAX_CAMPO) {
+      let cartaIA = baralhoIA.pop();
+      campoIA.push(cartaIA);
+      document.getElementById('historico-log').innerText = `Doc Ock invocou ${cartaIA.nome}!`;
+    }
+
+    campoIA.forEach(unidade => {
+      jogadorHP = Math.max(0, jogadorHP - unidade.atk);
+    });
+
+    verificarFimDeJogo();
+  }
+
+  function verificarFimDeJogo() {
+    if (iaHP <= 0) {
+      jogoAcabou = true;
+      document.getElementById('modal-titulo').innerText = "VITÓRIA GLORIOSA!";
+      document.getElementById('modal-mensagem').innerText = "Você salvou a cidade e derrotou o Doutor Octopus!";
+      document.getElementById('modal-fim-jogo').classList.add('ativo');
+    } else if (jogadorHP <= 0) {
+      jogoAcabou = true;
+      document.getElementById('modal-titulo').innerText = "DERROTA...";
+      document.getElementById('modal-mensagem').innerText = "Doc Ock venceu desta vez. Tente novamente!";
+      document.getElementById('modal-fim-jogo').classList.add('ativo');
+    }
+  }
+
+  window.onload = iniciarJogo;
+</script>
+</body>
+</html>
