@@ -261,3 +261,220 @@
     background: rgba(15, 23, 42, 0.9);
     display: flex;
     justify-content: center;
+    align-items: center;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.ativo {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: #1e293b;
+    border: 3px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    max-width: 320px;
+    width: 90%;
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .modal-overlay.ativo .modal-card {
+    transform: scale(1);
+  }
+
+  .modal-card h1 {
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .modal-card p {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .modal-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<div id="app-container">
+  <div id="status-bar">
+    <div class="lorde-info">
+      <span>🐙 DOC OCK</span>
+      <span class="badge hp-text">HP: <span id="ia-hp">400</span></span>
+    </div>
+    <div id="turno-txt" style="font-weight: bold; color: var(--gold);">Turno 1</div>
+    <div class="lorde-info">
+      <span>🕷️ VOCÊ</span>
+      <span class="badge hp-text">HP: <span id="jogador-hp">350</span></span>
+      <span class="badge energia-text">⚡ <span id="jogador-energia">5/5</span></span>
+    </div>
+  </div>
+
+  <div id="tabuleiro">
+    <div class="zona-campo" id="campo-ia"></div>
+    <div id="historico-log">Início de jogo! Invoque heróis na arena (máx: 3).</div>
+    <div class="zona-campo" id="campo-jogador"></div>
+  </div>
+
+  <div id="painel-inferior">
+    <div id="mao"></div>
+    <button id="btn-passar" onclick="passarTurno()">Encerrar Turno</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fim-jogo">
+  <div class="modal-card">
+    <div style="font-size: 2.5rem; margin-bottom: 6px;">🏆</div>
+    <h1 id="modal-titulo">VITÓRIA GLORIOSA!</h1>
+    <p id="modal-mensagem">Você salvou a cidade e derrotou o Doutor Octopus!</p>
+    <button class="modal-btn" onclick="location.reload()">Jogar Novamente</button>
+  </div>
+</div>
+
+<script>
+  const MAX_CAMPO = 3;
+  const JOGADOR_MAX_HP = 350;
+  const IA_MAX_HP = 400;
+  const ENERGIA_MAXIMA = 30;
+  const ENERGIA_INICIAL = 5;
+  const INCREMENTO_ENERGIA = 5;
+
+  let jogadorHP = JOGADOR_MAX_HP;
+  let iaHP = IA_MAX_HP;
+  let jogadorEnergia = ENERGIA_INICIAL;
+  let jogadorEnergiaMax = ENERGIA_INICIAL;
+  let turnoAtual = 1;
+  let jogoAcabou = false;
+
+  let baralhoJogador = [];
+  let maoJogador = [];
+  let campoJogador = [];
+
+  let baralhoIA = [];
+  let campoIA = [];
+
+  const CARTAS_BASE_JOGADOR = [
+    { nome: "HOMEM-ARANHA", tipo: "Unidade", custo: 1, atk: 15, hp: 35, hpMax: 35, escudo: 10, img: "https://placehold.co/120x80/e11d48/ffffff?text=Spider-Man" },
+    { nome: "MILES MORALES", tipo: "Unidade", custo: 2, atk: 25, hp: 45, hpMax: 45, escudo: 10, img: "https://placehold.co/120x80/0f172a/e11d48?text=Miles" },
+    { nome: "SPIDER-GWEN", tipo: "Unidade", custo: 3, atk: 35, hp: 55, hpMax: 55, escudo: 15, img: "https://placehold.co/120x80/f8fafc/e11d48?text=Gwen" },
+    { nome: "HOMEM-ARANHA 2099", tipo: "Unidade", custo: 4, atk: 45, hp: 65, hpMax: 65, escudo: 20, img: "https://placehold.co/120x80/1e3a8a/ef4444?text=Spider+2099" },
+    { nome: "VENOM HEROICO", tipo: "Unidade", custo: 4, atk: 50, hp: 60, hpMax: 60, escudo: 10, img: "https://placehold.co/120x80/020617/ffffff?text=Venom" },
+    { nome: "ARANHA DE FERRO", tipo: "Unidade", custo: 5, atk: 55, hp: 75, hpMax: 75, escudo: 25, img: "https://placehold.co/120x80/991b1b/fbbf24?text=Iron+Spider" },
+    { nome: "CAPITÃO AMÉRICA", tipo: "Unidade", custo: 5, atk: 40, hp: 90, hpMax: 90, escudo: 30, img: "https://placehold.co/120x80/1d4ed8/ffffff?text=Capitan" },
+    { nome: "PORCO-ARANHA", tipo: "Unidade", custo: 2, atk: 20, hp: 40, hpMax: 40, escudo: 15, img: "https://placehold.co/120x80/f472b6/ffffff?text=Porco-Aranha" },
+    { nome: "ARANHA NOIR", tipo: "Unidade", custo: 3, atk: 40, hp: 45, hpMax: 45, escudo: 5, img: "https://placehold.co/120x80/1f2937/ffffff?text=Aranha+Noir" },
+    { nome: "SILK", tipo: "Unidade", custo: 3, atk: 30, hp: 60, hpMax: 60, escudo: 20, img: "https://placehold.co/120x80/e2e8f0/0f172a?text=Silk" },
+    { nome: "CHANCE DE OURO", tipo: "Feitiço", custo: 2, desc: "+45 HP Cura", efeito: "cura", valor: 45, img: "https://placehold.co/120x80/10b981/ffffff?text=Cura+M%C3%A1xima" },
+    { nome: "IMPACTO DE TEIA", tipo: "Feitiço", custo: 5, desc: "70 Dano Direto", efeito: "dano", valor: 70, img: "https://placehold.co/120x80/6366f1/ffffff?text=Super+Teia" },
+    { nome: "SENTIDO ARANHA", tipo: "Feitiço", custo: 1, desc: "+25 HP Cura", efeito: "cura", valor: 25, img: "https://placehold.co/120x80/16a34a/ffffff?text=Cura" },
+    { nome: "ESCUDO DE ENERGIA", tipo: "Feitiço", custo: 2, desc: "+25 Escudo Herói", efeito: "escudo", valor: 25, img: "https://placehold.co/120x80/0284c7/ffffff?text=Escudo" },
+    { nome: "DISPARO DE TEIA", tipo: "Feitiço", custo: 1, desc: "20 Dano Direto", efeito: "dano", valor: 20, img: "https://placehold.co/120x80/4f46e5/ffffff?text=Teia" },
+    { nome: "GRANADA DE TEIA", tipo: "Feitiço", custo: 3, desc: "40 Dano Direto", efeito: "dano", valor: 40, img: "https://placehold.co/120x80/9333ea/ffffff?text=Granada" },
+    { nome: "SOBRECARGA TEIOSA", tipo: "Feitiço", custo: 4, desc: "55 Dano Direto", efeito: "dano", valor: 55, img: "https://placehold.co/120x80/c084fc/ffffff?text=Sobrecarga" }
+  ];
+
+  const CARTAS_BASE_IA = [
+    { nome: "CAPANGA OSCORP", tipo: "Unidade", custo: 1, atk: 20, hp: 35, hpMax: 35, escudo: 5, img: "https://placehold.co/120x80/334155/ffffff?text=Capanga" },
+    { nome: "ELECTRO", tipo: "Unidade", custo: 2, atk: 35, hp: 40, hpMax: 40, escudo: 10, img: "https://placehold.co/120x80/eab308/0f172a?text=Electro" },
+    { nome: "LAGARTO", tipo: "Unidade", custo: 3, atk: 40, hp: 60, hpMax: 60, escudo: 10, img: "https://placehold.co/120x80/166534/ffffff?text=Lagarto" },
+    { nome: "RINO", tipo: "Unidade", custo: 3, atk: 35, hp: 75, hpMax: 75, escudo: 30, img: "https://placehold.co/120x80/475569/ffffff?text=Rino" },
+    { nome: "MYSTERIO", tipo: "Unidade", custo: 4, atk: 45, hp: 55, hpMax: 55, escudo: 20, img: "https://placehold.co/120x80/581c87/ffffff?text=Mysterio" },
+    { nome: "DUENDE VERDE", tipo: "Unidade", custo: 4, atk: 55, hp: 65, hpMax: 65, escudo: 15, img: "https://placehold.co/120x80/15803d/ffffff?text=Duende" },
+    { nome: "CARNIFICINA", tipo: "Unidade", custo: 5, atk: 70, hp: 80, hpMax: 80, escudo: 20, img: "https://placehold.co/120x80/7f1d1d/ffffff?text=Carnificina" }
+  ];
+
+  function embaralhar(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function iniciarJogo() {
+    baralhoJogador = embaralhar(CARTAS_BASE_JOGADOR);
+    baralhoIA = embaralhar(CARTAS_BASE_IA);
+    maoJogador = [];
+    campoJogador = [];
+    campoIA = [];
+    
+    comprarCartaJogador(4);
+    atualizarInterface();
+  }
+
+  function comprarCartaJogador(qtd = 1) {
+    for(let i = 0; i < qtd; i++) {
+      if(baralhoJogador.length > 0) {
+        maoJogador.push(baralhoJogador.pop());
+      }
+    }
+  }
+
+  function atualizarInterface() {
+    document.getElementById('jogador-hp').innerText = jogadorHP;
+    document.getElementById('ia-hp').innerText = iaHP;
+    document.getElementById('jogador-energia').innerText = `${jogadorEnergia}/${jogadorEnergiaMax}`;
+    document.getElementById('turno-txt').innerText = `Turno ${turnoAtual}`;  let divMao = document.getElementById('mao'); divMao.innerHTML = ''; maoJogador.forEach((carta, index) => { let el = document.createElement('div'); el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
+      el.innerHTML = `
+        <div class="carta-custo">${carta.custo}</div>
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-desc">${carta.desc || (carta.atk + ' ATK / ' + carta.hp + ' HP')}</div>
+        <div class="carta-stats">
+          <span>${carta.tipo === 'Unidade' ? '💥' + carta.atk : '✨'}</span>
+          <span>${carta.tipo === 'Unidade' ? '🛡️' + carta.escudo : ''}</span>
+        </div>
+      `;
+      el.onclick = () => jogarCarta(index);
+      divMao.appendChild(el);
+    });
+
+    let divCampoJogador = document.getElementById('campo-jogador');
+    divCampoJogador.innerHTML = '';
+    campoJogador.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="carta-stats" style="margin-top:auto;">
+          <span>💥${carta.atk}</span>
+          <span>❤️${carta.hp}/${carta.hpMax}</span>
+        </div>
+      `;
+      divCampoJogador.appendChild(el);
+    });
+
+    let divCampoIA = document.getElementById('campo-ia');
+    divCampoIA.innerHTML = '';
+    campoIA.forEach((carta) => {
+      let el = document.createElement('div');
+      el.className = `carta ${carta.exausto ? 'exasto' : ''}`;
+      el.innerHTML = `
+        <img class="carta-img" src="${carta.img}" alt="${carta.nome}">
+        <div class="carta-nome">${carta.nome}</div>
+        <div class="
