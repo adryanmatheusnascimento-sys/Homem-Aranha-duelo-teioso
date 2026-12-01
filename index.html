@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -406,7 +407,7 @@ function jogarCarta(index) {
     }
   } else if (carta.tipo === "Unidade") {
     if (jogador.campo.length >= MAX_CAMPO) {
-      setLog(⚠️ Limite de ${MAX_CAMPO} unidades no campo atingido!);
+      setLog(`⚠️ Limite de ${MAX_CAMPO} unidades no campo atingido!`);
       return;
     }
   }
@@ -416,26 +417,26 @@ function jogarCarta(index) {
 
   if (carta.efeito === "cura") {
     jogador.hp = Math.min(JOGADOR_MAX_HP, jogador.hp + carta.valor);
-    setLog(✨ Você usou ${carta.nome} (+${carta.valor} HP)!);
+    setLog(`✨ Você usou ${carta.nome} (+${carta.valor} HP)!`);
   } else if (carta.efeito === "escudo") {
     jogador.campo[0].escudo += carta.valor;
-    setLog(🛡️ +${carta.valor} Escudo concedido a ${jogador.campo[0].nome}!);
+    setLog(`🛡️ +${carta.valor} Escudo concedido a ${jogador.campo[0].nome}!`);
   } else if (carta.efeito === "dano") {
     if (ia.campo.length > 0) {
       aplicarDanoUnidade(ia.campo[0], carta.valor);
-      setLog(💥 ${carta.nome} causou ${carta.valor} de dano em ${ia.campo[0].nome}!);
+      setLog(`💥 ${carta.nome} causou ${carta.valor} de dano em ${ia.campo[0].nome}!`);
       if (ia.campo[0].hp <= 0) {
-        setLog(💀 ${ia.campo[0].nome} foi destruído!);
+        setLog(`💀 ${ia.campo[0].nome} foi destruído!`);
         ia.campo.splice(0, 1);
       }
     } else {
       ia.hp -= carta.valor;
-      setLog(💥 ${carta.nome} atingiu o Doutor Octopus diretamente (${carta.valor} dano)!);
+      setLog(`💥 ${carta.nome} atingiu o Doutor Octopus diretamente (${carta.valor} dano)!`);
     }
   } else if (carta.tipo === "Unidade") {
     carta.jaAtacou = false;
     jogador.campo.push(carta);
-    setLog(🦸 Você invocou ${carta.nome} na arena!);
+    setLog(`🦸 Você invocou ${carta.nome} na arena!`);
   }
 
   checarVitoria();
@@ -446,21 +447,21 @@ function atacarComUnidade(idxAtacante) {
   if (!meuTurno) return;
   const atacante = jogador.campo[idxAtacante];
   if (atacante.jaAtacou) {
-    setLog(⚠️ ${atacante.nome} já combateu neste turno!);
+    setLog(`⚠️ ${atacante.nome} já combateu neste turno!`);
     return;
   }
   if (ia.campo.length > 0) {
     let alvoIdx = 0;
     const alvo = ia.campo[alvoIdx];
     aplicarDanoUnidade(alvo, atacante.atk);
-    setLog(⚔️ ${atacante.nome} atacou ${alvo.nome} (${atacante.atk} dano)!);
+    setLog(`⚔️ ${atacante.nome} atacou ${alvo.nome} (${atacante.atk} dano)!`);
     if (alvo.hp <= 0) {
-      setLog(💀 ${alvo.nome} inimigo foi derrotado!);
+      setLog(`💀 ${alvo.nome} inimigo foi derrotado!`);
       ia.campo.splice(alvoIdx, 1);
     }
   } else {
     ia.hp -= atacante.atk;
-    setLog(⚔️ ${atacante.nome} atacou o DOUTOR OCTOPUS diretamente (${atacante.atk} dano)!);
+    setLog(`⚔️ ${atacante.nome} atacou o DOUTOR OCTOPUS diretamente (${atacante.atk} dano)!`);
   }
   atacante.jaAtacou = true;
   checarVitoria();
@@ -492,21 +493,21 @@ function turnoIA() {
     ia.energia -= escolhida.carta.custo;
     ia.campo.push(escolhida.carta);
     ia.mao.splice(escolhida.idx, 1);
-    setLog(🤖 Doutor Octopus invocou ${escolhida.carta.nome}!);
+    setLog(`🤖 Doutor Octopus invocou ${escolhida.carta.nome}!`);
   }
 
   ia.campo.forEach(unidadeIA => {
     if (jogador.campo.length > 0) {
       const alvo = jogador.campo[0];
       aplicarDanoUnidade(alvo, unidadeIA.atk);
-      setLog(⚡ ${unidadeIA.nome} atacou ${alvo.nome} (${unidadeIA.atk} dano)!);
+      setLog(`⚡ ${unidadeIA.nome} atacou ${alvo.nome} (${unidadeIA.atk} dano)!`);
       if (alvo.hp <= 0) {
-        setLog(💀 Seu ${alvo.nome} foi destruído!);
+        setLog(`💀 Seu ${alvo.nome} foi destruído!`);
         jogador.campo.shift();
       }
     } else {
       jogador.hp -= unidadeIA.atk;
-      setLog(⚡ Doutor Octopus te atacou diretamente (${unidadeIA.atk} dano)!);
+      setLog(`⚡ Doutor Octopus te atacou diretamente (${unidadeIA.atk} dano)!`);
     }
   });
 
@@ -551,9 +552,9 @@ function setLog(texto) {
 
 function atualizarInterface() {
   document.getElementById("jogador-hp").innerText = Math.max(0, jogador.hp);
-  document.getElementById("jogador-energia").innerText = ${jogador.energia}/${jogador.energiaMax};
+  document.getElementById("jogador-energia").innerText = `${jogador.energia}/${jogador.energiaMax}`;
   document.getElementById("ia-hp").innerText = Math.max(0, ia.hp);
-  document.getElementById("turno-txt").innerText = Turno ${turno};
+  document.getElementById("turno-txt").innerText = `Turno ${turno}`;
 
   const divMao = document.getElementById("mao");
   divMao.innerHTML = "";
@@ -578,7 +579,7 @@ function atualizarInterface() {
 
 function criarElementoCarta(carta, onClick) {
   const el = document.createElement("div");
-  el.className = carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''};
+  el.className = `carta ${carta.tipo === 'Feitiço' ? 'feitico' : ''}`;
   if (onClick) el.onclick = onClick;
 
   el.innerHTML = `
